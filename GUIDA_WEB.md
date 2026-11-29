@@ -98,7 +98,7 @@ In **Formazione**, apri la scheda dell'atleta e scegli la **Foto** (galleria o f
 - **Stampa**: PDF di una pagina (A4 orizzontale) con tabella per atleta e risultati per set. Scegli le colonne da stampare in *Esporta* → **⚙ Colonne da stampare nel PDF**.
 - **Statistiche**: modalità **Globale** (partita per partita) o **Singola partita** (set per set). Per default contano solo le azioni decisive; l'indice è (punti − errori) ÷ (punti + errori).
 - **MVP**: in *Statistiche* compare il miglior giocatore (⭐) per la categoria scelta o per tutte le partite, e l'MVP di ogni partita. Si calcola con il saldo **punti − errori** (a parità, più punti). L'MVP della partita compare anche nel PDF. Conta solo chi ha almeno un punto.
-- In **Statistiche**, sopra l'elenco delle atlete, c'è il riquadro **Squadra**: bilancio delle partite (vinte, perse, set), risultato di ogni partita con i punti per set, e la tabella dei **fondamentali di tutta la squadra** (azioni, punti, errori, indice), più i punti da errori avversari. Segue il filtro per categoria.
+- In **Statistiche**, sopra le atlete, c'è l'elenco delle **partite** (quella in corso per prima). Ogni pulsante mostra avversario, data, **MVP della partita** e **risultato** (set e punti per set). Toccandolo si apre la partita con: risultato, MVP, **grafico dell'andamento** (differenza punti, sopra lo zero = in vantaggio) e la tabella dei **fondamentali di tutta la squadra** (azioni, punti, errori, indice), per tutta la partita o per un singolo set. Per vedere l'andamento della partita attuale tocca quella "in corso".
 - Il **backup in testo** (in *Esporta*) serve a recuperare i dati se qualcosa va storto.
 
 ## B9. Schermo

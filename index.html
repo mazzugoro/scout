@@ -205,7 +205,7 @@ nav{z-index:10}#rp{bottom:var(--navH,64px)}
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 /* Collegamento a Google Sheets con "Accedi con Google" (API Sheets/Drive, ambito drive.file) */
-const CLIENT_ID="1038164006936-fc11afhr926uijvkmkrr9mjeiph6rnt7.apps.googleusercontent.com";
+const CLIENT_ID="INSERISCI_QUI_IL_CLIENT_ID.apps.googleusercontent.com";
 const SCOPES="https://www.googleapis.com/auth/drive.file";
 const ACT=(()=>{try{return localStorage.getItem("scoutActive")||"p1"}catch(e){return"p1"}})();
 const keyOf=id=>id==="p1"?"scoutS":"scoutS:"+id,sidOf=id=>id==="p1"?"scoutSheetId":"scoutSheetId:"+id;
@@ -434,7 +434,7 @@ const dec=m=>{const d=m.pp+m.pm;return d?Math.round(100*(m.pp-m.pm)/d):null};
 const rend=m=>ST.full?rendFull(m):dec(m);
 const idx=(p,e)=>p===null||!(p+e)?null:Math.round(100*(p-e)/(p+e));
 let ST={mode:"g",mid:"",full:false,cat:""};
-let QK=null;const QA=[["Ric<br>✓","Ricezione","OK",0],["Dif<br>✓","Difesa","OK",0],["Att<br>dif","Attacco","Difeso",0],["Bat<br>✓","Battuta","OK",0],["PASTE","Battuta","Sotto rete",-1]];
+let QK=null;const QA=[["Ric<br>✓","Ricezione","OK",0],["Dif<br>✓","Difesa","OK",0],["Att<br>dif","Attacco","Difeso",0],["Bat<br>✓","Battuta","OK",0],["PASTE","Battuta","Sotto rete",-1],["Muro<br>✓","Muro","OK",0]];
 const MINATL=6;
 function atlSetup(msg){
  const n=ROc().length;
@@ -464,7 +464,7 @@ function atlSetup(msg){
   claude.use("mcp").then(m=>syncAtleti(m)).catch(()=>{})}
 }
 function setupSheet(){
- open(`<h2>Benvenuta/o! Configura la squadra</h2><div class="sm">Versione pagina: v33 (web, offline)</div><div class="sm">Lo chiedo una volta sola. Altre categorie si aggiungono dopo, in Partita.</div>
+ open(`<h2>Benvenuta/o! Configura la squadra</h2><div class="sm">Versione pagina: v35 (web, offline)</div><div class="sm">Lo chiedo una volta sola. Altre categorie si aggiungono dopo, in Partita.</div>
  <button class="g cancel" id="supGoo">${TOK?"Collegato a Google ✓":"Accedi con Google (consigliato)"}</button><div class="sm">Puoi anche provare l’app senza accedere e collegare Google più tardi (tasto G in alto o in Partita). Collegandolo, l’app crea da sola il foglio "Scout Panchina" nel tuo Drive.</div>
  <div class="sm">Nome squadra</div><input id="supSq" value="${E(S.squadra||profName())}" placeholder="es. VOLLEY ROMA">
  <div class="sm">Categoria</div><input id="supCat" value="${E(S.cat||"")}" placeholder="es. U18, 3DF, Serie D">
@@ -589,11 +589,26 @@ function mvpOf(rows){
  if(!best||best.pp<=0)return null;
  const p=pid(best.id);best.n=p?p.n:"?";best.num=p?p.num:"";return best}
 const mvpTxt=b=>b?"#"+(b.num===""?"–":b.num)+" "+b.n+" · "+b.pp+" punti, "+b.pm+" errori (saldo "+(b.sc>0?"+":"")+b.sc+")":"nessuno";
+function resOf(rows){let w=0,l=0;const ss=[];for(let n=1;n<=5;n++){const rr=rows.filter(r=>r.set===n);if(!rr.length)continue;let a=0,b=0;rr.forEach(r=>{if(r.pt>0)a++;else if(r.pt<0)b++});ss.push(a+"-"+b);if(a>b)w++;else if(b>a)l++}return{ss,w,l}}
+function teamStatsHTML(M,rs){
+ const all=M.flatMap(o=>o.rows);
+ const mr=M.slice().sort((a,b)=>String(b.data||"").localeCompare(String(a.data||""))).map(o=>({o,r:resOf(o.rows)})).filter(x=>x.r.ss.length);
+ let vw=0,vl=0,sw=0,sl=0;mr.forEach(x=>{if(x.r.w>x.r.l)vw++;else if(x.r.l>x.r.w)vl++;sw+=x.r.w;sl+=x.r.l});
+ const G={};rs.forEach(r=>{const g=G[r.f]=G[r.f]||{n:0,p:0,e:0};g.n++;if(r.pt>0)g.p++;else if(r.pt<0)g.e++});
+ const opp=all.filter(r=>r.atleta===OPP),oe=opp.filter(r=>r.pt>0).length,oa=opp.filter(r=>r.pt<0).length;
+ const order=[...FK.filter(f=>G[f]),...Object.keys(G).filter(f=>!FK.includes(f))];
+ let tn=0,tp=0,te=0;order.forEach(f=>{tn+=G[f].n;tp+=G[f].p;te+=G[f].e});
+ return `<div class="sm">Squadra · risultati e fondamentali</div>
+ ${mr.length?`<div class="row" style="background:var(--sf)"><span><b>Bilancio</b><br><span class="sm">${vw} vinte · ${vl} perse · set ${sw}-${sl}</span></span></div>`+mr.map(x=>`<div class="row"><span>${E(fd(x.o.data)||"")} · ${E(x.o.avv||"Avversario")}<br><span class="sm">${E(x.r.ss.join(" · "))}</span></span><b>${x.r.w}-${x.r.l}</b></div>`).join(""):'<div class="sm">Nessun risultato registrato</div>'}
+ ${order.length?`<table class="st"><tr><th class="l">Fondamentale</th><th>Azioni</th><th>Punti</th><th>Err.</th><th>Indice</th></tr>${order.map(f=>{const g=G[f];return `<tr><td class="l">${E(f)}</td><td>${g.n}</td><td>${g.p||"·"}</td><td>${g.e||"·"}</td><td>${fmt(idx(g.p,g.e))}</td></tr>`}).join("")}<tr><th class="l">Totale</th><th>${tn}</th><th>${tp}</th><th>${te}</th><th>${fmt(idx(tp,te))}</th></tr></table>`:""}
+ <div class="sm">Punti da errori avversari: ${oe} · Attacchi avversari: ${oa}</div>
+ <div class="sm">Atlete</div>`}
 function statsSheet(msg){
  const M=allMc(),rs=M.flatMap(o=>o.rows).filter(r=>r.atleta!==OPP);
  const L=[...new Set(rs.map(r=>r.atleta))].map(id=>{const m=mt(rs.filter(r=>r.atleta===id)),p=pid(id);return{id,n:p?p.n:"?",num:p?p.num:"",N:m.tot,r:rend(m)}}).sort((a,b)=>b.N-a.N);
- open(`<h2>Statistiche atleta</h2><div class="sm">${ST.cat?E(ST.cat)+" · ":""}${M.length} partite · ${rs.length} azioni${msg?" · "+msg:""}</div>
+ open(`<h2>Statistiche</h2><div class="sm">${ST.cat?E(ST.cat)+" · ":""}${M.length} partite · ${rs.length} azioni${msg?" · "+msg:""}</div>
  ${cats().length>1?`<div class="opts"><button class="${!ST.cat?"g":""}" data-sc="">Tutte</button>${cats().map(c=>`<button class="${ST.cat===c?"g":""}" data-sc="${E(c)}">${E(c)}</button>`).join("")}</div>`:""}
+ ${teamStatsHTML(M,rs)}
  ${L.map(x=>`<button class="row" style="width:100%;text-align:left" data-pl="${x.id}"><span>#${x.num===""?"–":x.num} ${E(x.n)} <span class="sm">${x.N} azioni</span></span><b>${fmt(x.r)}</b></button>`).join("")||'<div class="sm">Nessuna azione registrata</div>'}
  ${M.length>0?`<div class="sm">MVP di ogni partita</div>${M.slice().sort((a,b)=>String(b.data||"").localeCompare(String(a.data||""))).map(o=>{const b=mvpOf(o.rows);return b?`<div class="row"><span>${E(fd(o.data)||"")} · ${E(o.avv||"Avversario")}<br><span class="sm">⭐ ${E(mvpTxt(b))}</span></span></div>`:""}).join("")}`:""}
  <button class="g cancel" id="la">☁ Carica tutto lo storico dall’archivio</button>
@@ -685,7 +700,7 @@ function playerSheetFull(id){
 const ORDS={A:["P","S1","C1","O","S2","C2"],B:["P","C1","S1","O","C2","S2"]};
 function zmap(){const o=ORDS[S.ord||"A"],pz=S.pz||1,m={};o.forEach((s,i)=>{m[(pz-1+i)%6+1]=s});return m}
 function zoneOf(id){const s=S.pos[id],zm=zmap();for(const z in zm)if(zm[z]===s)return +z;return 0}
-function miniHTML(p){const ps=S.pos[p.id],L=QA.map((q,i)=>[q,i]).filter(([q,i])=>qv(i)&&!(i===3&&zoneOf(p.id)!==1)&&i!==4&&!(ps==="L"&&i>1)&&!((ps==="C1"||ps==="C2")&&i===0));return `<div class="mini" data-n="${L.length}" style="grid-template-columns:repeat(${L.length},1fr)">${L.map(([q,i])=>`<button data-qa="${i}" data-p="${p.id}">${q[0]}</button>`).join("")}</div>`}
+function miniHTML(p){const ps=S.pos[p.id],L=QA.map((q,i)=>[q,i]).filter(([q,i])=>qv(i)&&!(i===3&&zoneOf(p.id)!==1)&&!(i===5&&![2,3,4].includes(zoneOf(p.id)))&&i!==4&&!(ps==="L"&&i>1)&&!((ps==="C1"||ps==="C2")&&i===0));return `<div class="mini" data-n="${L.length}" style="grid-template-columns:repeat(${L.length},1fr)">${L.map(([q,i])=>`<button data-qa="${i}" data-p="${p.id}">${q[0]}</button>`).join("")}</div>`}
 const av=p=>p&&p.photo?`<img class="av" src="${p.photo}" alt="">`:"";
 function resizePhoto(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const n=128,c=document.createElement("canvas");c.width=c.height=n;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);cb(c.toDataURL("image/jpeg",0.75))};im.src=r.result};r.readAsDataURL(file)}
 let PH;

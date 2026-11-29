@@ -61,7 +61,7 @@ Google Cloud (Sheets e Drive API): nessun costo per questo uso. GitHub Pages e N
 ## B2. Fare lo scout
 1. In **Partita** scrivi avversario, data, casa/fuori, categoria.
 2. In **Formazione** scegli le convocate (massimo 14, con 6 + libero in campo), imposta dove sta il palleggiatore (P1–P6) e tocca le zone per scegliere le atlete.
-3. Durante la partita: **tocca l'atleta → fondamentale → esito**. Nella finestra compaiono le azioni decisive; i tasti piccoli sotto l'atleta registrano le azioni non decisive (Ric ✓, Dif ✓, Att dif, Bat ✓).
+3. Durante la partita: **tocca l'atleta → fondamentale → esito**. Nella finestra compaiono le azioni decisive; i tasti piccoli sotto l'atleta registrano le azioni non decisive (Ric ✓, Dif ✓, Att dif, Bat ✓ in P1, **Muro ✓ in P2, P3 e P4**: muro toccato dall'atleta senza punto e con il gioco che continua).
 4. **Verde** = punto fatto, **rosso** = punto perso. **PASTE** = battuta sotto rete (errore di battuta). **Errore / Attacco Avversario** hanno i loro pulsanti.
 5. **Annulla** cancella l'ultima azione. I set vanno da 1 a 5 e il punteggio si calcola dalle azioni.
 6. Nella finestra dell'atleta, il tasto **⇄ Sostituzione** apre l'elenco della panchina con **in cima le atlete dello stesso ruolo**: tocca chi entra e prende la posizione di chi esce.
@@ -98,6 +98,7 @@ In **Formazione**, apri la scheda dell'atleta e scegli la **Foto** (galleria o f
 - **Stampa**: PDF di una pagina (A4 orizzontale) con tabella per atleta e risultati per set. Scegli le colonne da stampare in *Esporta* → **⚙ Colonne da stampare nel PDF**.
 - **Statistiche**: modalità **Globale** (partita per partita) o **Singola partita** (set per set). Per default contano solo le azioni decisive; l'indice è (punti − errori) ÷ (punti + errori).
 - **MVP**: in *Statistiche* compare il miglior giocatore (⭐) per la categoria scelta o per tutte le partite, e l'MVP di ogni partita. Si calcola con il saldo **punti − errori** (a parità, più punti). L'MVP della partita compare anche nel PDF. Conta solo chi ha almeno un punto.
+- In **Statistiche**, sopra l'elenco delle atlete, c'è il riquadro **Squadra**: bilancio delle partite (vinte, perse, set), risultato di ogni partita con i punti per set, e la tabella dei **fondamentali di tutta la squadra** (azioni, punti, errori, indice), più i punti da errori avversari. Segue il filtro per categoria.
 - Il **backup in testo** (in *Esporta*) serve a recuperare i dati se qualcosa va storto.
 
 ## B9. Schermo

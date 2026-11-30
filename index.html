@@ -205,7 +205,7 @@ nav{z-index:10}#rp{bottom:var(--navH,64px)}
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 /* Collegamento a Google Sheets con "Accedi con Google" (API Sheets/Drive, ambito drive.file) */
-const CLIENT_ID="1038164006936-fc11afhr926uijvkmkrr9mjeiph6rnt7.apps.googleusercontent.com";
+const CLIENT_ID="INSERISCI_QUI_IL_CLIENT_ID.apps.googleusercontent.com";
 const SCOPES="https://www.googleapis.com/auth/drive.file";
 const ACT=(()=>{try{return localStorage.getItem("scoutActive")||"p1"}catch(e){return"p1"}})();
 const keyOf=id=>id==="p1"?"scoutS":"scoutS:"+id,sidOf=id=>id==="p1"?"scoutSheetId":"scoutSheetId:"+id;
@@ -464,7 +464,7 @@ function atlSetup(msg){
   claude.use("mcp").then(m=>syncAtleti(m)).catch(()=>{})}
 }
 function setupSheet(){
- open(`<h2>Benvenuta/o! Configura la squadra</h2><div class="sm">Versione pagina: v36 (web, offline)</div><div class="sm">Lo chiedo una volta sola. Altre categorie si aggiungono dopo, in Partita.</div>
+ open(`<h2>Benvenuta/o! Configura la squadra</h2><div class="sm">Versione pagina: v37 (web, offline)</div><div class="sm">Lo chiedo una volta sola. Altre categorie si aggiungono dopo, in Partita.</div>
  <button class="g cancel" id="supGoo">${TOK?"Collegato a Google ✓":"Accedi con Google (consigliato)"}</button><div class="sm">Puoi anche provare l’app senza accedere e collegare Google più tardi (tasto G in alto o in Partita). Collegandolo, l’app crea da sola il foglio "Scout Panchina" nel tuo Drive.</div>
  <div class="sm">Nome squadra</div><input id="supSq" value="${E(S.squadra||profName())}" placeholder="es. VOLLEY ROMA">
  <div class="sm">Categoria</div><input id="supCat" value="${E(S.cat||"")}" placeholder="es. U18, 3DF, Serie D">
@@ -613,14 +613,14 @@ function trendSVG(rows){
 function matchStatsSheet(i,set){
  const o=STM[i];if(!o)return;MS=set||0;
  const all=o.rows||[],rows=MS?all.filter(r=>r.set===MS):all,rs=rows.filter(r=>r.atleta!==OPP);
- const R=resOf(all),b=mvpOf(all),cur=o.rows===S.rows;
+ const R=resOf(all),b=mvpOf(all),cur=o.rows===S.rows,isF=String(o.cf||"").toLowerCase()==="fuori";
  const sets=[1,2,3,4,5].filter(n=>all.some(r=>r.set===n));
  const G={};rs.forEach(r=>{const g=G[r.f]=G[r.f]||{n:0,p:0,e:0};g.n++;if(r.pt>0)g.p++;else if(r.pt<0)g.e++});
  const order=[...FK.filter(f=>G[f]),...Object.keys(G).filter(f=>!FK.includes(f))];
  let tn=0,tp=0,te=0;order.forEach(f=>{tn+=G[f].n;tp+=G[f].p;te+=G[f].e});
  const opp=rows.filter(r=>r.atleta===OPP),oe=opp.filter(r=>r.pt>0).length,oa=opp.filter(r=>r.pt<0).length;
- open(`<h2>${E(o.avv||"Avversario")}${cur?" · in corso":""}</h2><div class="sm">${E(fd(o.data)||"")} · ${o.cf==="fuori"?"Fuori":"Casa"}${o.cat?" · "+E(o.cat):""}</div>
- <div class="row" style="background:var(--sf)"><span><b style="font-size:28px">${R.w}-${R.l}</b><br><span class="sm">${E(R.ss.join(" · ")||"nessun punto")}</span></span><span class="sm" style="text-align:right">⭐ MVP<br><b>${E(b?mvpTxt(b):"—")}</b></span></div>
+ open(`<h2>${E(o.avv||"Avversario")}${cur?" · in corso":""}</h2><div class="sm"><b>${isF?"✈ Partita fuori casa":"🏠 Partita in casa"}</b> · ${E(fd(o.data)||"")}${o.cat?" · "+E(o.cat):""}</div>
+ <div class="row" style="background:var(--sf)"><span><b style="font-size:28px">${R.w}-${R.l}</b> <span class="sm">noi–avversari</span><br><span class="sm">${E(R.ss.join(" · ")||"nessun punto")}</span></span><span class="sm" style="text-align:right">⭐ MVP<br><b>${E(b?mvpTxt(b):"—")}</b></span></div>
  <div class="sm">Andamento della partita: differenza punti (sopra lo zero = in vantaggio)</div>${trendSVG(all)}
  <div class="sm">Fondamentali di tutta la squadra</div>
  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="${!MS?"g":""}" data-ms="0" style="padding:6px 12px">Tutta la partita</button>${sets.map(n=>`<button class="${MS===n?"g":""}" data-ms="${n}" style="padding:6px 12px">Set ${n}</button>`).join("")}</div>
@@ -630,6 +630,12 @@ function matchStatsSheet(i,set){
  document.querySelectorAll("[data-ms]").forEach(x=>x.onclick=()=>matchStatsSheet(i,+x.dataset.ms));
  $("mb").onclick=()=>statsSheet();
 }
+function curMatchStats(){
+ stash();const M=allMc();
+ STM=M.slice().sort((a,b)=>(b.rows===S.rows)-(a.rows===S.rows)||String(b.data||"").localeCompare(String(a.data||"")));
+ const i=STM.findIndex(o=>o.rows===S.rows);
+ if(i<0){open(`<h2>Andamento della partita</h2><div class="sm">Nessuna azione registrata in questa partita (o categoria diversa dal filtro delle statistiche).</div><button class="cancel" data-x="1">Chiudi</button>`);return}
+ matchStatsSheet(i)}
 function statsSheet(msg){
  stash();
  const M=allMc(),rs=M.flatMap(o=>o.rows).filter(r=>r.atleta!==OPP);
@@ -638,7 +644,7 @@ function statsSheet(msg){
  ${cats().length>1?`<div class="opts"><button class="${!ST.cat?"g":""}" data-sc="">Tutte</button>${cats().map(c=>`<button class="${ST.cat===c?"g":""}" data-sc="${E(c)}">${E(c)}</button>`).join("")}</div>`:""}
  ${(()=>{STM=M.slice().sort((a,b)=>(b.rows===S.rows)-(a.rows===S.rows)||String(b.data||"").localeCompare(String(a.data||"")));
   return `<div class="sm">Partite: tocca per vedere fondamentali e andamento</div>`+(STM.map((o,i)=>{const R=resOf(o.rows||[]),b=mvpOf(o.rows||[]),cur=o.rows===S.rows;
-   return `<button class="row" style="width:100%;text-align:left;gap:8px" data-mt="${i}"><span><b>${E(o.avv||"Avversario")}</b> <span class="sm">${E(fd(o.data)||"")}${cur?" · in corso":""}</span><br><span class="sm">⭐ ${E(b?mvpTxt(b):"nessun MVP")}</span></span><span style="text-align:right"><b style="font-size:20px">${R.w}-${R.l}</b><br><span class="sm">${E(R.ss.join(" · "))}</span></span></button>`}).join("")||'<div class="sm">Nessuna partita</div>')+'<div class="sm">Atlete</div>'})()}
+   return `<button class="row" style="width:100%;text-align:left;gap:8px" data-mt="${i}"><span><b>${E(o.avv||"Avversario")}</b> <span class="sm">${E(fd(o.data)||"")} · ${String(o.cf||"").toLowerCase()==="fuori"?"Fuori":"Casa"}${cur?" · in corso":""}</span><br><span class="sm">⭐ ${E(b?mvpTxt(b):"nessun MVP")}</span></span><span style="text-align:right"><b style="font-size:20px">${R.w}-${R.l}</b><br><span class="sm">${E(R.ss.join(" · "))}</span></span></button>`}).join("")||'<div class="sm">Nessuna partita</div>')+'<div class="sm">Atlete</div>'})()}
  ${L.map(x=>`<button class="row" style="width:100%;text-align:left" data-pl="${x.id}"><span>#${x.num===""?"–":x.num} ${E(x.n)} <span class="sm">${x.N} azioni</span></span><b>${fmt(x.r)}</b></button>`).join("")||'<div class="sm">Nessuna azione registrata</div>'}
  <button class="g cancel" id="la">☁ Carica tutto lo storico dall’archivio</button>
  <div class="sm">MVP di una partita = miglior saldo punti − errori in quella partita (a parità, più punti). Non c’è un MVP globale.</div>
@@ -1321,6 +1327,7 @@ function logSheet(){
  
  ${last.map(r=>`<div class="row"><span>S${r.set} · ${r.nome} · ${r.f} · ${r.e}</span><span class="sm">${r.t.slice(11,16)}</span></div>`).join("")||'<div class="sm">Nessuna azione</div>'}
  ${gooRow()}
+ <button class="cancel" id="avp">📈 Andamento della partita</button>
  <button class="cancel" id="ea">✎ Correggi o elimina azioni</button>
  <button class="g cancel" id="ss">💾 Salva partita e invia</button>
  <button class="g cancel" id="sx">☁ Invia a Google Sheets (${S.rows.filter(r=>!(S.sent||{})[r.id]).length} da inviare)</button>
@@ -1332,6 +1339,7 @@ function logSheet(){
  
  $("sx").onclick=sendSheets;
  $("ea").onclick=()=>editSheet();
+ $("avp").onclick=()=>{ST.cat="";curMatchStats()};
  $("rr").onclick=()=>{try{S=Object.assign(S,JSON.parse($("rb").value));if(S.roster&&S.roster.length)ROSTER=S.roster;migPos();render();$("rr").textContent="Ripristinato ✓"}catch(e){$("rr").textContent="Testo non valido"}};
  $("ra").onclick=()=>{
   if(!$("ra").dataset.c){$("ra").dataset.c=1;$("ra").textContent="Tocca ancora per confermare (restano quelle in archivio)";return}
